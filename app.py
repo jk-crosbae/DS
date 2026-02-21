@@ -9,26 +9,33 @@ app = Flask(__name__)
 
 # ---------- Train model on startup ----------
 
-DATA_PATH = os.path.join(os.path.dirname(__file__), "Book.xlsx")
+# DATA_PATH = os.path.join(os.path.dirname(__file__), "Book.xlsx")
 
-df = pd.read_excel(DATA_PATH, names=["label", "text"])
-df["label_num"] = df["label"].map({"ham": 0, "spam": 1})
+# df = pd.read_excel(DATA_PATH, names=["label", "text"])
+# df["label_num"] = df["label"].map({"ham": 0, "spam": 1})
 
-X_train, X_test, y_train, y_test = train_test_split(
-    df["text"],
-    df["label_num"],
-    test_size=0.2,
-    random_state=42,
-    stratify=df["label_num"],
-)
+# X_train, X_test, y_train, y_test = train_test_split(
+#     df["text"],
+#     df["label_num"],
+#     test_size=0.2,
+#     random_state=42,
+#     stratify=df["label_num"],
+# )
 
-vectorizer = TfidfVectorizer(stop_words="english", lowercase=True)
-X_train_tfidf = vectorizer.fit_transform(X_train)
+# vectorizer = TfidfVectorizer(stop_words="english", lowercase=True)
+# X_train_tfidf = vectorizer.fit_transform(X_train)
 
-model = LogisticRegression(max_iter=1000)
-model.fit(X_train_tfidf, y_train)
+# model = LogisticRegression(max_iter=1000)
+# model.fit(X_train_tfidf, y_train)
 
+import joblib
 
+# Load the model from the file
+# 'model' will now be a usable machine learning model object
+with open("model.joblib", "rb") as file:
+    model = joblib.load(file)
+with open("tfidf.joblib", "rb") as file:
+    vectorizer = joblib.load(file)
 def predict_message(msg: str):
     X_vec = vectorizer.transform([msg])
     pred = model.predict(X_vec)[0]
